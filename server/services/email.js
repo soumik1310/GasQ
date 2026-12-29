@@ -8,15 +8,6 @@ const esc = (s = "") =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// "4 Nov 2026", shown in Indian time
-const fmt = (d) =>
-  new Date(d).toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
 // the closing lines shared by every email
 const footer = (supplier) => {
   const phone = supplier?.settings?.phone;
@@ -82,10 +73,10 @@ export function sendReminderEmail({ household, supplier, daysLeft }) {
 export function sendRefillEmail({ household, supplier, date, nextRunout }) {
   const html = `
     <p>Hi ${esc(household.name)},</p>
-    <p>We have recorded a gas cylinder refill for <b>${esc(household.name)}</b> on <b>${esc(fmt(date))}</b>.</p>
+    <p>We have recorded a gas cylinder refill for <b>${esc(household.name)}</b> on <b>${esc(date)}</b>.</p>
     ${
       nextRunout
-        ? `<p>Based on your usage, your next refill is expected around <b>${esc(fmt(nextRunout))}</b> (an estimate).</p>`
+        ? `<p>Based on your usage, your next refill is expected around <b>${esc(nextRunout)}</b> (an estimate).</p>`
         : ""
     }
     ${footer(supplier)}`;
