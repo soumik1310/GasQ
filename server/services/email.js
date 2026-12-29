@@ -1,22 +1,14 @@
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 
-// escape text before putting it into the email's HTML
-const esc = (s = "") =>
-  String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
 // the closing lines shared by every email
 const footer = (supplier) => {
   const phone = supplier?.settings?.phone;
   return `${
     phone
-      ? `<p>Questions? Call ${esc(supplier.name)} on <b>${esc(phone)}</b>.</p>`
+      ? `<p>Questions? Call ${supplier.name} on <b>${phone}</b>.</p>`
       : ""
   }
-    <p>Thank you,<br>${esc(supplier?.name)}</p>`;
+    <p>Thank you,<br>${supplier?.name}</p>`;
 };
 
 export async function sendEmail({ to, toName, subject, html }) {
@@ -61,9 +53,9 @@ export function sendReminderEmail({ household, supplier, daysLeft }) {
   }
 
   const html = `
-    <p>Hi ${esc(household.name)},</p>
+    <p>Hi ${household.name},</p>
     <p>Based on your usage, your gas cylinder ${when}.</p>
-    <p>${esc(supplier?.name)} has been notified and will arrange your next refill.</p>
+    <p>${supplier?.name} has been notified and will arrange your next refill.</p>
     ${footer(supplier)}`;
 
   return sendEmail({ to: household.email, toName: household.name, subject, html });
@@ -72,11 +64,11 @@ export function sendReminderEmail({ household, supplier, daysLeft }) {
 // Email 2: a refill was recorded (sent when the distributor logs the refill)
 export function sendRefillEmail({ household, supplier, date, nextRunout }) {
   const html = `
-    <p>Hi ${esc(household.name)},</p>
-    <p>We have recorded a gas cylinder refill for <b>${esc(household.name)}</b> on <b>${esc(date)}</b>.</p>
+    <p>Hi ${household.name},</p>
+    <p>We have recorded a gas cylinder refill for <b>${household.name}</b> on <b>${date}</b>.</p>
     ${
       nextRunout
-        ? `<p>Based on your usage, your next refill is expected around <b>${esc(nextRunout)}</b> (an estimate).</p>`
+        ? `<p>Based on your usage, your next refill is expected around <b>${nextRunout}</b> (an estimate).</p>`
         : ""
     }
     ${footer(supplier)}`;
